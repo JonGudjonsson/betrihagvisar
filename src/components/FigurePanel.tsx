@@ -1,7 +1,7 @@
 import { memo, useMemo, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { FigureDefinition } from "../types";
-import { defaultView } from "../lib/transforms";
+import { axesInUse, defaultView } from "../lib/transforms";
 import { transformUnit, FREQUENCY_NOTE } from "../lib/format";
 import { copyText, downloadFigureCsv, figureUrl } from "../lib/figureActions";
 import { useIsMobile } from "../lib/hooks";
@@ -128,8 +128,8 @@ function FigurePanelImpl({
 export const FigurePanel = memo(FigurePanelImpl);
 
 /** Axis units above the plot: left unit on the left, right unit (or "Nýjast") on the right, as in the report. */
-export function FigureUnits({ figure, unit }: { figure: FigureDefinition; unit: string }) {
-  const right = figure.series.some((s) => s.axis === "right") ? figure.unitRight : undefined;
+export function FigureUnits({ figure, unit, hidden }: { figure: FigureDefinition; unit: string; hidden?: string[] }) {
+  const right = axesInUse(figure, hidden).right ? figure.unitRight : undefined;
   return (
     <div className="fig__units">
       <span>{unit}</span>

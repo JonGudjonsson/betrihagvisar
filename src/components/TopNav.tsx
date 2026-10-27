@@ -7,7 +7,7 @@ import { IconClose, IconMenu, IconSearch } from "./Icons";
 
 const NAV = [
   { to: "/", label: "Yfirlit", end: true },
-  { to: "/section/I", label: "Flokkar", match: ["/section", "/search", "/figure"] },
+  { to: "/section/I", label: "Myndir", match: ["/section", "/search", "/figure"] },
   { to: "/sets", label: "Mín söfn" },
   { to: "/updates", label: "Uppfærslur" },
   { to: "/about", label: "Um" },

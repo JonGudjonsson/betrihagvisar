@@ -15,7 +15,37 @@ import { NotFoundPage } from "./NotFoundPage";
 
 /* Survive unmounts so "Til baka" from a spotlight returns to the same place. */
 const renderedChapters = new Set<string>();
-let savedPosition: { id: string; offset: number } | null = null;
+
+/**
+ * Where the reader was, per history entry ("chapter + offset", so it holds while chapters above
+ * change height). Kept in sessionStorage so it also survives reloading the page they went on to.
+ */
+type Position = { id: string; offset: number };
+const POSITIONS_KEY = "betrihagvisar:stream-positions";
+const positions: Record<string, Position> = (() => {
+  try {
+    return JSON.parse(sessionStorage.getItem(POSITIONS_KEY) ?? "{}") as Record<string, Position>;
+  } catch {
+    return {};
+  }
+})();
+let persistTimer = 0;
+function savePosition(entryKey: string | undefined, p: Position) {
+  if (!entryKey) return;
+  positions[entryKey] = p;
+  window.clearTimeout(persistTimer);
+  persistTimer = window.setTimeout(() => {
+    try {
+      const keys = Object.keys(positions);
+      keys.slice(0, Math.max(0, keys.length - 50)).forEach((k) => delete positions[k]);
+      sessionStorage.setItem(POSITIONS_KEY, JSON.stringify(positions));
+    } catch {
+      /* storage unavailable: positions still work for this page load */
+    }
+  }, 200);
+}
+/** Key of the current history entry (react-router keeps it in history.state). */
+const entryKey = () => (window.history.state as { key?: string } | null)?.key;
 
 /** How long a jump keeps its chapter in place while chapters above it render. */
 const PIN_MS = 2500;
@@ -61,7 +91,7 @@ export function ChapterStreamPage() {
   const [sort, setSort] = useState<SortKey>("order");
   const [active, setActive] = useState(chapter?.id);
   const activeRef = useRef(active);
-  const firstJump = useRef(true);
+  const handledKey = useRef<string | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
   // Chapter pages never carry a cross-chapter query.
@@ -109,13 +139,15 @@ export function ChapterStreamPage() {
   }, [applyPin]);
 
   // Jump on every navigation to a chapter (rail, selector, links), but not on the quiet
-  // URL updates made while scrolling. Coming back (POP) restores the previous position.
+  // URL updates made while scrolling. Coming back (POP) to an entry restores where the reader
+  // was on it. Runs once per entry, so React's development double run cannot undo a restore.
   useLayoutEffect(() => {
-    if (!chapter) return;
-    if ((location.state as { fromScroll?: boolean } | null)?.fromScroll) return;
-    if (firstJump.current && navType === "POP" && savedPosition) pinTo(savedPosition.id, savedPosition.offset);
+    if (!chapter || handledKey.current === location.key) return;
+    handledKey.current = location.key;
+    if (navType === "REPLACE" && (location.state as { fromScroll?: boolean } | null)?.fromScroll) return;
+    const saved = navType === "POP" ? positions[location.key] : undefined;
+    if (saved) pinTo(saved.id, saved.offset);
     else pinTo(chapter.id, -(barsHeight() + 12));
-    firstJump.current = false;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.key]);
 
@@ -125,20 +157,21 @@ export function ChapterStreamPage() {
     const onScroll = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        // at the very bottom the last chapters may never reach the line; keep the one jumped to
-        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) return;
         const line = barsHeight() + ACTIVE_OFFSET;
         let current = CHAPTERS[0].id;
         for (const c of CHAPTERS) {
           const el = document.getElementById(`kafli-${c.id}`);
           if (el && el.getBoundingClientRect().top <= line) current = c.id;
         }
-        const top = chapterTop(current);
-        if (top != null) savedPosition = { id: current, offset: window.scrollY - top };
-        if (current !== activeRef.current) {
+        // at the very bottom the last chapters may never reach the line; keep the one jumped to
+        const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+        if (!atBottom && current !== activeRef.current) {
           markActive(current);
           navigate(`/section/${current}`, { replace: true, state: { fromScroll: true } });
         }
+        // saved after the URL update, under the entry the reader is now on
+        const top = chapterTop(current);
+        if (top != null) savePosition(entryKey(), { id: current, offset: window.scrollY - top });
       });
     };
     window.addEventListener("scroll", onScroll, { passive: true });

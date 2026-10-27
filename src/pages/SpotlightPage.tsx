@@ -32,13 +32,15 @@ function useViewParams(fig: FigureDefinition | undefined): [ChartView, (patch: P
     const p = params.get("p") as PeriodPreset | null;
     const t = params.get("t") as Transform | null;
     const f = params.get("f") as Frequency | null;
+    const period = p && PERIODS.some((x) => x.value === p) ? p : def.period;
     return {
-      period: p && PERIODS.some((x) => x.value === p) ? p : def.period,
-      from: params.get("from") ?? undefined,
+      period,
+      from: params.get("from") ?? (period === def.period ? def.from : undefined),
       to: params.get("to") ?? undefined,
       transform: t && transformOptions(fig).includes(t) ? t : def.transform,
       frequency: f && frequencyOptions(fig).includes(f) ? f : def.frequency,
-      hidden: params.get("h")?.split(",").filter(Boolean) ?? [],
+      // "h" is absent for the default (series that are off by default stay hidden), "h=" for none hidden
+      hidden: params.has("h") ? params.get("h")!.split(",").filter(Boolean) : def.hidden,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fig, params]);
@@ -49,12 +51,13 @@ function useViewParams(fig: FigureDefinition | undefined): [ChartView, (patch: P
     const sp = new URLSearchParams();
     if (next.period !== def.period) sp.set("p", next.period);
     if (next.period === "custom") {
-      if (next.from) sp.set("from", next.from);
+      if (next.from && (next.period !== def.period || next.from !== def.from)) sp.set("from", next.from);
       if (next.to) sp.set("to", next.to);
     }
     if (next.transform !== def.transform) sp.set("t", next.transform);
     if (next.frequency !== def.frequency) sp.set("f", next.frequency);
-    if (next.hidden.length) sp.set("h", next.hidden.join(","));
+    const sameHidden = next.hidden.length === def.hidden.length && next.hidden.every((h) => def.hidden.includes(h));
+    if (!sameHidden) sp.set("h", next.hidden.join(","));
     setParams(sp, { replace: true });
   };
   const isDefault = params.toString() === "";
@@ -92,6 +95,8 @@ export function SpotlightPage() {
   const [cs, ce] = figureCoverage(fig);
   const hasControls = timeFig || seriesDefs.length > 1;
 
+  // Previous/next replace the history entry, so the entry behind the spotlight is always the page
+  // it was opened from; going back there restores that page's scroll position.
   const goBack = () => {
     const state = window.history.state as { idx?: number } | null;
     if (state?.idx && state.idx > 0) navigate(-1);
@@ -129,7 +134,7 @@ export function SpotlightPage() {
 
       <div className={`spot-body${hasControls ? "" : " spot-body--single"}`}>
         <div className="spot-main">
-          <FigureUnits figure={fig} unit={unit} />
+          <FigureUnits figure={fig} unit={unit} hidden={view.hidden} />
           <ChartFrame figure={fig} view={view} height={isMobile ? 300 : 470} detailed eager />
           <FigureLegend figure={fig} transform={view.transform} hidden={view.hidden} onToggle={seriesDefs.length > 1 ? toggleSeries : undefined} />
 
@@ -268,7 +273,7 @@ export function SpotlightPage() {
 
       <nav className="spot-pager" aria-label="Fletta milli mynda">
         {prev ? (
-          <Link to={`/figure/${prev.id}`} className="spot-pager__link">
+          <Link to={`/figure/${prev.id}`} replace className="spot-pager__link">
             <IconArrowLeft size={16} />
             <span>
               <span className="spot-pager__label">Fyrri mynd</span>
@@ -281,7 +286,7 @@ export function SpotlightPage() {
           <span />
         )}
         {next ? (
-          <Link to={`/figure/${next.id}`} className="spot-pager__link spot-pager__link--next">
+          <Link to={`/figure/${next.id}`} replace className="spot-pager__link spot-pager__link--next">
             <span>
               <span className="spot-pager__label">Næsta mynd</span>
               <span className="spot-pager__title">

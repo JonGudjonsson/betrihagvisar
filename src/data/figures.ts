@@ -7,6 +7,7 @@
 
 import type { FigureDefinition, Frequency, TimePoint, Transform } from "../types";
 import { applyStyle } from "./figureStyles";
+import { formatDateLong } from "../lib/format";
 
 interface CatalogueSeries {
   name: string;
@@ -82,6 +83,51 @@ function toFrequency(entry: CatalogueEntry): Frequency {
   return "annual";
 }
 
+const MONTH_CAT = /^(\d{4})-(\d{2})$/;
+
+/**
+ * Group monthly categories ("2026-08") into half-years ("2026 H2"), keeping other categories
+ * in place. Columns are summed, except those in `weights`: averages weighted by another column.
+ */
+function groupHalfYears(categories: string[], columns: Record<string, (number | null)[]>, weights: Record<string, string> = {}) {
+  const groups: { label: string; idx: number[] }[] = [];
+  categories.forEach((c, i) => {
+    const m = MONTH_CAT.exec(c);
+    const label = m ? `${m[1]} H${Number(m[2]) <= 6 ? 1 : 2}` : c;
+    const last = groups[groups.length - 1];
+    if (m && last?.label === label) last.idx.push(i);
+    else groups.push({ label, idx: [i] });
+  });
+  const out: Record<string, (number | null)[]> = {};
+  for (const [id, col] of Object.entries(columns)) {
+    const w = weights[id] ? columns[weights[id]] : undefined;
+    out[id] = groups.map(({ idx }) => {
+      let sum = 0;
+      let sumW = 0;
+      let any = false;
+      for (const i of idx) {
+        const v = col[i];
+        if (v == null) continue;
+        if (w) {
+          const wi = w[i];
+          if (wi == null || wi <= 0) continue;
+          sum += v * wi;
+          sumW += wi;
+        } else sum += v;
+        any = true;
+      }
+      if (!any) return null;
+      return Math.round((w ? sum / sumW : sum) * 1000) / 1000;
+    });
+  }
+  return { categories: groups.map((g) => g.label), columns: out };
+}
+
+/** "Staða 20260731" → "Staða 31. júlí 2026". */
+function readableDates(text: string) {
+  return text.replace(/\b((?:19|20)\d{2})(\d{2})(\d{2})\b/g, (_, y, m, d) => formatDateLong(`${y}-${m}-${d}T00:00:00`));
+}
+
 function toFigure(e: CatalogueEntry): FigureDefinition {
   const timeAxis = e.xType === "time";
   const transforms: Transform[] = timeAxis && /^vísitala/i.test(e.unit) ? ["level", "rebase"] : ["level"];
@@ -90,7 +136,7 @@ function toFigure(e: CatalogueEntry): FigureDefinition {
     slug: e.id.toLowerCase(),
     chapterId: e.chapterId,
     title: e.title,
-    subtitle: e.subtitle ?? undefined,
+    subtitle: e.subtitle ? readableDates(e.subtitle) : undefined,
     unit: e.unit,
     unitRight: e.unitRight ?? undefined,
     inverseRight: e.series.some((s) => s.inverse) || undefined,
@@ -113,6 +159,13 @@ function toFigure(e: CatalogueEntry): FigureDefinition {
   fig.chartType = styled.chartType;
   fig.series = styled.series;
   fig.barOverlap = styled.barOverlap;
+  fig.horizontal = styled.horizontal;
+  fig.defaultFrom = styled.from;
+  if (styled.halfYears) {
+    fig.halfYears = styled.halfYears;
+    if (fig.categories) fig.categories = groupHalfYears(fig.categories, {}).categories;
+  }
+  if (styled.unit) fig.unit = styled.unit;
   if (styled.unitRight) fig.unitRight = styled.unitRight;
   fig.zeroBased = styled.series.some((s) => s.kind === "bar" || (s.kind === "area" && !!s.stack)) || undefined;
   return fig;
@@ -190,11 +243,13 @@ function hydrate(fig: FigureDefinition, data: FigureDataJson | null): FigureDefi
   if (!data) return { ...fig, loaded: true };
   const column = (i: number) => data.series[Number(i)] ?? [];
   if (fig.xType === "category") {
+    const columns = Object.fromEntries(fig.series.map((s) => [s.id, column(Number(s.id.slice(1)))]));
+    const grouped = fig.halfYears ? groupHalfYears(data.x, columns, fig.halfYears) : { categories: data.x, columns };
     return {
       ...fig,
       loaded: true,
-      categories: data.x,
-      series: fig.series.map((s) => ({ ...s, values: column(Number(s.id.slice(1))) })),
+      categories: grouped.categories,
+      series: fig.series.map((s) => ({ ...s, values: grouped.columns[s.id] })),
     };
   }
   const t = data.x.map(ts);

@@ -28,7 +28,7 @@ Output in `public/data/`:
 
 Each sheet carries its metadata in labelled rows (Fs. title, Ufs. subtitle, Nm. note, H. sources, Vá./Há. left/right unit, Ath. comment), or by position in chapters without labels. The x-axis is normalised to dates when the sheet uses dates, years, quarters ("2. ársfj. 2026", "2005F1", "2002:1"), months or two-month periods, and is otherwise kept as categories. Odd sheets are fixed in `scripts/hagvisar/overrides.json`; the script prints a note for every sheet it had to treat specially. Sheets the bank publishes without data (licensed sources: VI-15, VIII-18, X-33 to X-36) are listed with the bank's note instead of a chart; values for them can be supplied as CSV in `scripts/hagvisar/supplements/` (see the README there).
 
-The workbooks contain no chart definitions. How each figure is drawn (lines, bars, stacking, areas, colours, second axis) lives in `src/data/figureStyles.ts`, taken from the printed report (`docs/HV_desember 2022.pdf`), keyed by figure id and series position. Figures without an entry get sensible defaults.
+The workbooks contain no chart definitions. How each figure is drawn (lines, bars, stacking, areas, colours, second axis) lives in `src/data/figureStyles.ts`, keyed by figure id and series position. It follows the bank's interactive Power BI report for each chapter, and the printed report (`docs/HV_desember 2022.pdf`) where Power BI says nothing. Workbook series that the Power BI figure leaves out are kept but off by default, so they can be turned on in the spotlight; where the Power BI figure starts later than the data, the spotlight opens at that date. Figures without an entry get sensible defaults.
 
 **PDF export.** `src/pdf/` lays the figures out as in the 2022 report (two columns, three rows a page; unlike the original, every chapter starts on a new page) and draws them with jsPDF; charts are rendered by ECharts as SVG and kept as vectors (svg2pdf.js). The covers are pages 1 and 42 of the 2022 report (`public/pdf/hv-covers.pdf`, made with `mutool merge -o public/pdf/hv-covers.pdf "docs/HV_desember 2022.pdf" 1,42`); pdf-lib puts them around the generated pages and replaces the old "2022|4" with the generation date. Fonts: Open Sans (`public/pdf/fonts`, SIL Open Font License). The libraries load only when the button is pressed.
 
@@ -52,7 +52,7 @@ npm run preview   # serve dist/ locally
 
 | Area | Where |
 |---|---|
-| All chapters on one continuous page; the rail (or the selector on small screens) jumps between them, clears any filters, and follows the scroll. Chapters draw their figures only when they come near the viewport, and each chart fetches its data when it is about to be shown | Flokkar → any chapter |
+| All chapters on one continuous page; the rail (or the selector on small screens) jumps between them, clears any filters, and follows the scroll. Chapters draw their figures only when they come near the viewport, and each chart fetches its data when it is about to be shown | Myndir → any chapter |
 | Síur og leit drawer (search, chapters, period coverage, frequency, type, source) | *Síur og leit* below the chapter rail |
 | Arrange mode (drag handle, keyboard, or ··· menu: Færa fremst/ofar/neðar/aftast) | Set → *Raða myndum* (own sets only; the chapters keep the report's order) |
 | Spotlight: period, series, rebasing of index figures, frequency, CSV, shareable link | ↗ on any figure, or click its title |

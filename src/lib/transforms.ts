@@ -31,13 +31,21 @@ export function isTimeFigure(fig: FigureDefinition) {
   return fig.xType === "time" && fig.chartType !== "table" && fig.chartType !== "scatter";
 }
 
+/** The figure as published: from its official start date, with series it leaves out turned off. */
 export function defaultView(fig: FigureDefinition): ChartView {
   return {
-    period: fig.defaultPeriod,
+    period: fig.defaultFrom ? "custom" : fig.defaultPeriod,
+    from: fig.defaultFrom,
     transform: transformOptions(fig)[0],
     frequency: fig.frequency,
-    hidden: [],
+    hidden: fig.series.filter((s) => s.off).map((s) => s.id),
   };
+}
+
+/** Which value axes the shown series use (by default, series that are off are not shown). */
+export function axesInUse(fig: FigureDefinition, hidden: string[] = defaultView(fig).hidden): { left: boolean; right: boolean } {
+  const shown = fig.series.filter((s) => !hidden.includes(s.id));
+  return { left: shown.some((s) => s.axis !== "right"), right: shown.some((s) => s.axis === "right") };
 }
 
 /** Colour for a series, stable regardless of visibility. */

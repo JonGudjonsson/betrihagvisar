@@ -289,6 +289,80 @@
   margin-top: 8px;
 }
 
+/* Too many rows: one row that scrolls sideways a page at a time, with arrows at the ends. */
+.legend-wrap {
+  position: relative;
+}
+
+.legend.legend--paged {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin-left: 28px;
+  margin-right: 28px;
+}
+
+.legend--paged::-webkit-scrollbar {
+  display: none;
+}
+
+.legend--paged > li {
+  flex: none;
+  max-width: 100%;
+  scroll-snap-align: start;
+}
+
+.legend--paged .legend__item {
+  max-width: 100%;
+}
+
+.legend--interactive.legend--paged .legend__item {
+  margin: 0;
+}
+
+.legend--paged .legend__item > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.legend-pager {
+  position: absolute;
+  top: calc(50% + 4px);
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.legend-pager:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.legend-pager:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.legend-pager--prev {
+  left: 0;
+}
+
+.legend-pager--next {
+  right: 0;
+}
+
 .legend__item {
   display: inline-flex;
   align-items: center;
@@ -371,12 +445,24 @@
 
 /* ---------------- Arrange mode ---------------- */
 
+/* The whole card is the drag surface: dashed edge and a grab cursor say "movable",
+   hovering lifts it, and the handle shows its place in the order. */
 .fig--arrange {
+  border-style: dashed;
   border-color: var(--line-strong);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
 }
 
 .fig--arrange:hover {
-  border-color: var(--text-tertiary);
+  border-style: solid;
+  border-color: var(--accent);
+  box-shadow: var(--shadow-float);
 }
 
 .fig--arrange .chart-frame {
@@ -388,26 +474,51 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 44px;
-  margin: -8px 2px 0 -8px;
+  gap: 1px;
+  min-width: 32px;
+  height: 28px;
+  margin: -2px 10px 0 -4px;
+  padding: 0 7px 0 3px;
   border: 0;
-  border-radius: var(--r-ctl);
-  background: none;
-  color: var(--text-secondary);
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--accent);
   cursor: grab;
   touch-action: none;
 }
 
-.drag-handle:hover {
-  background: var(--accent-soft);
-  color: var(--accent);
+.drag-handle__pos {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.drag-handle:hover,
+.fig--arrange:hover .drag-handle {
+  background: var(--accent);
+  color: #fff;
 }
 
 .drag-handle:active,
 .drag-handle.is-grabbing {
   cursor: grabbing;
-  color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+/* On entering arrange mode the handles pulse twice to show where to grab. */
+.fig-grid--arrange .drag-handle {
+  animation: drag-handle-hint 900ms ease-out 200ms 2;
+}
+
+@keyframes drag-handle-hint {
+  0% {
+    box-shadow: 0 0 0 0 rgba(11, 107, 98, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 9px rgba(11, 107, 98, 0);
+  }
 }
 
 .fig-grid__cell.is-dragging > .fig {
@@ -442,6 +553,9 @@
 @media (prefers-reduced-motion: reduce) {
   .drag-preview {
     transform: none;
+  }
+  .fig-grid--arrange .drag-handle {
+    animation: none;
   }
 }
 

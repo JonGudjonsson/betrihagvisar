@@ -5,7 +5,7 @@
 
 import type { jsPDF } from "jspdf";
 import type { Chapter, FigureDefinition } from "../types";
-import { seriesColor, defaultView } from "../lib/transforms";
+import { axesInUse, seriesColor, defaultView } from "../lib/transforms";
 import { transformUnit } from "../lib/format";
 import { legendLabel, legendSeries } from "../components/FigureLegend";
 import {
@@ -165,7 +165,7 @@ export function drawCell(doc: jsPDF, fig: FigureDefinition, x: number, y: number
   font(doc, "normal", UNIT_SIZE, TEXT);
   const unit = transformUnit(defaultView(fig).transform, fig.frequency, fig.unit, fig.transformLabels?.[defaultView(fig).transform]);
   if (unit) doc.text((doc.splitTextToSize(unit, w * 0.55) as string[])[0], x, cy);
-  const right = fig.series.some((s) => s.axis === "right") ? fig.unitRight : undefined;
+  const right = axesInUse(fig).right ? fig.unitRight : undefined;
   const corner = right ?? fig.latest;
   if (corner) doc.text((doc.splitTextToSize(corner, w * 0.45) as string[])[0], x + w, cy, { align: "right" });
   const chartY = cy + 2;

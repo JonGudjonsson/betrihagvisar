@@ -28,8 +28,14 @@ export interface SeriesDefinition {
   axis?: "left" | "right";
   /** Helper series drawn in the chart but left out of the legend (e.g. negative halves of stacked bars). */
   hideInLegend?: boolean;
+  /** Not in the official figure: hidden until the reader turns it on in the spotlight. */
+  off?: boolean;
   /** Draw point markers on a line. */
   markers?: boolean;
+  /** Join a sparse line across missing observations (survey readings on a monthly axis). */
+  connectNulls?: boolean;
+  /** Line drawn over bars: dark, with a white halo so it reads against any bar colour. */
+  overlay?: boolean;
   /** Left out of tooltips (pieces of a band whose values only make sense together). */
   noTooltip?: boolean;
   /** Reference series (targets, minimums) are dashed and never transformed. */
@@ -83,6 +89,12 @@ export interface FigureDefinition {
   /** "time" = time axis; "category" = categorical comparison; "value" = scatter. */
   xType: "time" | "category" | "value";
   categories?: string[];
+  /**
+   * Monthly categories ("2026-08") grouped into half-years ("2026 H2"), as Power BI draws them.
+   * Values are summed, except the series keyed here: averages weighted by the series named
+   * (a rate by its loan amount). Categories that are not months stay as they are.
+   */
+  halfYears?: Record<string, string>;
   horizontal?: boolean;
   tags: string[];
   sources: string[];
@@ -94,6 +106,8 @@ export interface FigureDefinition {
   /** Override label per transform (e.g. yoy → "12 mánaða breyting (%)"). */
   transformLabels?: Partial<Record<Transform, string>>;
   defaultPeriod: Exclude<PeriodPreset, "custom">;
+  /** Where the official figure starts when the data goes further back (yyyy-mm-dd). */
+  defaultFrom?: string;
   /** Axis labels for scatter charts. */
   axisLabels?: { x: string; y: string };
   /** Snapshot reference year for non-time figures. */

@@ -110,14 +110,25 @@ export function FigureGrid({ figures, arrange, onReorder, variant = "public", sh
       <SortableContext items={ids} strategy={rectSortingStrategy}>
         <div className="fig-grid fig-grid--arrange" role="list" aria-label={`${label}: röðun`}>
           {figures.map((f, i) => (
-            <SortableFigure key={f.id} figure={f} common={common} menuItems={arrangeItems(i)} reduced={reduced} />
+            <SortableFigure key={f.id} figure={f} position={i + 1} common={common} menuItems={arrangeItems(i)} reduced={reduced} />
           ))}
         </div>
       </SortableContext>
       <DragOverlay dropAnimation={reduced ? null : { duration: 180, easing: "cubic-bezier(0.2, 0, 0, 1)" }}>
         {activeFig ? (
           <div className="drag-preview">
-            <FigurePanel figure={activeFig} {...common} arrange overlay handle={<span className="drag-handle is-grabbing" aria-hidden="true"><IconGrip /></span>} />
+            <FigurePanel
+              figure={activeFig}
+              {...common}
+              arrange
+              overlay
+              handle={
+                <span className="drag-handle is-grabbing" aria-hidden="true">
+                  <IconGrip />
+                  <span className="drag-handle__pos">{ids.indexOf(activeFig.id) + 1}</span>
+                </span>
+              }
+            />
           </div>
         ) : null}
       </DragOverlay>
@@ -127,11 +138,13 @@ export function FigureGrid({ figures, arrange, onReorder, variant = "public", sh
 
 function SortableFigure({
   figure,
+  position,
   common,
   menuItems,
   reduced,
 }: {
   figure: FigureDefinition;
+  position: number;
   common: Partial<FigurePanelProps>;
   menuItems: MenuItem[];
   reduced: boolean;
@@ -146,21 +159,28 @@ function SortableFigure({
     transition: reduced ? undefined : transition,
   };
 
+  // The whole card can be picked up with mouse or touch; the keyboard picks it up from the handle,
+  // so Enter on the card's ··· menu still opens the menu.
+  const { onKeyDown, ...pointerListeners } = listeners ?? {};
+
   const handle = (
     <button
       ref={setActivatorNodeRef}
       type="button"
       className="drag-handle"
-      aria-label={`Draga mynd ${figure.id} ${figure.title}`}
+      aria-label={`Draga mynd ${figure.id} ${figure.title}, sæti ${position}`}
       {...attributes}
-      {...listeners}
+      onKeyDown={onKeyDown as React.KeyboardEventHandler<HTMLButtonElement> | undefined}
     >
       <IconGrip />
+      <span className="drag-handle__pos" aria-hidden="true">
+        {position}
+      </span>
     </button>
   );
 
   return (
-    <div ref={setNodeRef} style={style} role="listitem" className={`fig-grid__cell${isDragging ? " is-dragging" : ""}`}>
+    <div ref={setNodeRef} style={style} role="listitem" className={`fig-grid__cell${isDragging ? " is-dragging" : ""}`} {...pointerListeners}>
       <FigurePanel figure={figure} {...common} arrange handle={handle} arrangeMenuItems={menuItems} />
       {isDragging && (
         <div className="drop-placeholder" aria-hidden="true">

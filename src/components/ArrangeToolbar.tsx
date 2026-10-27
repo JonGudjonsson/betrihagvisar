@@ -9,7 +9,9 @@ export function ArrangeToolbar({ onCancel, onSave, onReset, dirty }: Props) {
   return (
     <div className="arrange-bar" role="region" aria-label="Röðun mynda">
       <p className="arrange-bar__text">
-        <strong>Röðun.</strong> Dragðu og slepptu myndum til að breyta röðinni.
+        <strong>Röðun.</strong>
+        <span className="arrange-bar__pointer"> Gríptu mynd og dragðu hana á nýjan stað.</span>
+        <span className="arrange-bar__touch"> Haltu fingri á mynd og dragðu hana á nýjan stað.</span>
         <span className="arrange-bar__alt"> Einnig má nota ··· valmyndina eða lyklaborð.</span>
       </p>
       <div className="arrange-bar__actions">

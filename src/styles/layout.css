@@ -495,6 +495,19 @@ main {
   color: var(--text-secondary);
 }
 
+.arrange-bar__touch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .arrange-bar__pointer {
+    display: none;
+  }
+  .arrange-bar__touch {
+    display: inline;
+  }
+}
+
 .arrange-bar__actions {
   display: flex;
   gap: var(--s-2);

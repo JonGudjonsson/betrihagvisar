@@ -123,12 +123,14 @@ function seriesOption(
     showSymbol: !!s.def.markers,
     symbol: "circle",
     symbolSize: s.def.markers ? 5 : 6,
-    connectNulls: !!s.def.markers,
+    connectNulls: !!s.def.markers || !!s.def.connectNulls,
     sampling: ctx.daily ? "lttb" : undefined,
     lineStyle: {
       color,
-      width: area ? (color === "transparent" ? 0 : 0.6) : s.def.reference ? 1.3 : ctx.detailed ? 2 : 1.6,
+      width: area ? (color === "transparent" ? 0 : 0.6) : s.def.reference ? 1.3 : s.def.overlay ? 2.4 : ctx.detailed ? 2 : 1.6,
       type: s.def.dashed ? [5, 3] : "solid",
+      // a white halo keeps a line over bars readable whatever the bar colours
+      ...(s.def.overlay ? { shadowColor: "#FFFFFF", shadowBlur: 4 } : {}),
     },
     itemStyle: { color },
     areaStyle: area ? { color, opacity: 1 } : undefined,
@@ -216,9 +218,10 @@ export function buildOption(fig: FigureDefinition, cv: ComputedView, o: BuildOpt
     const cats = fig.categories ?? [];
     const few = cats.length <= 12;
     const longest = Math.max(0, ...cats.map((c) => c.length));
-    // Wrap short lists into the space each category gets; tilt longer lists of long names.
+    // Wrap short lists into the space each category gets; tilt longer lists of long names
+    // (up to 16, so half-years and quarters keep every label); thin out only longer lists.
     const catLabel =
-      !few || longest <= 6
+      cats.length > 16 || longest <= 6
         ? { interval: few ? 0 : "auto", hideOverlap: !few }
         : cats.length <= 8
           ? { interval: 0, width: Math.floor((o.detailed ? 860 : 480) / cats.length) - 10, overflow: "break", lineHeight: fontSize + 2 }
@@ -227,6 +230,22 @@ export function buildOption(fig: FigureDefinition, cv: ComputedView, o: BuildOpt
     const series = cv.series.map((s, i) =>
       seriesOption(fig, s, i, (s.def.values ?? []).map((v) => (v == null ? null : v)), { hasRight, detailed: o.detailed, many: cats.length, daily: false }),
     );
+    const catAxis = {
+      type: "category",
+      data: cats,
+      boundaryGap: anyBar || cats.length < 3,
+      axisLine: { lineStyle: { color: AXIS } },
+      axisTick: { show: false },
+      axisLabel: { ...axisLabel, ...catLabel },
+    };
+    // Horizontal bars: categories down the left, first at the top, labels wrapped to a fixed width.
+    const horizontal = fig.horizontal && !hasRight;
+    const axes = horizontal
+      ? {
+          xAxis: yAxis[0],
+          yAxis: { ...catAxis, inverse: true, axisLabel: { ...axisLabel, interval: 0, width: o.detailed ? 200 : 120, overflow: "break", lineHeight: fontSize + 2 } },
+        }
+      : { xAxis: catAxis, yAxis };
     return {
       ...anim,
       textStyle: { fontFamily: font },
@@ -243,15 +262,7 @@ export function buildOption(fig: FigureDefinition, cv: ComputedView, o: BuildOpt
           return tooltipTable(String(ps[0].axisValue), rows);
         },
       },
-      xAxis: {
-        type: "category",
-        data: cats,
-        boundaryGap: anyBar || cats.length < 3,
-        axisLine: { lineStyle: { color: AXIS } },
-        axisTick: { show: false },
-        axisLabel: { ...axisLabel, ...catLabel },
-      },
-      yAxis,
+      ...axes,
       series,
     };
   }
@@ -266,16 +277,21 @@ export function buildOption(fig: FigureDefinition, cv: ComputedView, o: BuildOpt
   const daily = cv.frequency === "daily";
 
   const series = cv.series.map((s, i) => {
+    const aligned = () => {
+      const arr: (number | null)[] = new Array(allT.length).fill(null);
+      s.points.forEach((p) => {
+        const idx = tIndex.get(p.t);
+        if (idx !== undefined) arr[idx] = p.v;
+      });
+      return arr;
+    };
+    // ECharts stacks by position in the data array, not by date, so stacked series on a time axis
+    // get one entry per date: a series that starts later (VI-11 "Í vinnslu") then stacks on the right values.
     const data = useCategory
-      ? (() => {
-          const arr: (number | null)[] = new Array(allT.length).fill(null);
-          s.points.forEach((p) => {
-            const idx = tIndex.get(p.t);
-            if (idx !== undefined) arr[idx] = p.v;
-          });
-          return arr;
-        })()
-      : s.points.map((p) => [p.t, p.v]);
+      ? aligned()
+      : s.def.stack
+        ? aligned().map((v, k) => [allT[k], v])
+        : s.points.map((p) => [p.t, p.v]);
     return seriesOption(fig, s, i, data, { hasRight, detailed: o.detailed, many: allT.length, daily });
   });
   const first = series.findIndex((s) => s.yAxisIndex === 0);
