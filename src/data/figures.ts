@@ -224,7 +224,9 @@ export function loadFigureData(id: string): Promise<FigureDefinition> {
   if (!p) {
     const fig = FIGURE_BY_ID[id];
     if (!fig) return Promise.reject(new Error(`Unknown figure ${id}`));
-    p = (fig.unavailable ? Promise.resolve(null) : fetch(`${BASE}figures/${encodeURIComponent(id)}.json`).then((r) => {
+    // ?v= ties the URL to this build of the data, so browser and CDN caches never serve an older release's values
+    const url = `${BASE}figures/${encodeURIComponent(id)}.json?v=${encodeURIComponent(RELEASE.generatedAt)}`;
+    p = (fig.unavailable ? Promise.resolve(null) : fetch(url).then((r) => {
       if (!r.ok) throw new Error(`${id}.json: ${r.status}`);
       return r.json() as Promise<FigureDataJson>;
     }))
