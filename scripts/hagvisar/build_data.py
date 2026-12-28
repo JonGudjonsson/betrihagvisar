@@ -760,7 +760,7 @@ def parse_workbook(path: Path, chapter: str, overrides: dict, supplements: Path 
                 toc[str(row[0]).strip().rstrip(".")] = re.sub(r"(\D)\d$", r"\1", clean_text(row[1]) or "")
     entries, payloads = [], {}
     for name in wb.sheetnames:
-        if name == "Myndayfirlit":
+        if name == "Myndayfirlit" or name.startswith("_"):  # helper sheets, e.g. "_CleaningState" (from 2026/desember)
             continue
         rows = list(wb[name].iter_rows(values_only=True))
         fid = figure_id(name, rows[2][1] if len(rows) > 2 and len(rows[2]) > 1 else None)

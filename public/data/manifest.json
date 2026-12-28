@@ -1,14 +1,14 @@
 {
-  "release": "2026/september",
-  "releaseLabel": "september 2026",
-  "generatedAt": "2026-10-20T10:43:17+00:00",
+  "release": "2026/desember",
+  "releaseLabel": "desember 2026",
+  "generatedAt": "2026-12-28T15:38:58+00:00",
   "workbooks": {
     "I": {
-      "url": "https://sedlabanki.is/library/gagnatorg/hagtolur/hagvisar/2026/september/HV-Tolur-i-myndir-I-Verdlagsthroun-og-verdbolguvaentingar.xlsx",
-      "etag": "\"UcRc3RE/+OG+SMvhIuCy3peXP3OCVbyXveyhTKcRFcQ=\"",
-      "lastModified": "Fri, 02 Oct 2026 08:56:35 GMT",
-      "sha256": "51c45cdd113ff8e1be48cbe122e0b2de97973f738255bc97bdeca14ca71115c4",
-      "bytes": 360755,
+      "url": "https://sedlabanki.is/library/gagnatorg/hagtolur/hagvisar/2026/desember/HV-Tolur-i-myndir-I-Verdlagsthroun-og-verdbolguvaentingar.xlsx",
+      "etag": "\"Oa/O9ctxyWDdZ2vTSJ1yvHdmLVYnOrOgGgkSltcPM2c=\"",
+      "lastModified": "Tue, 22 Dec 2026 13:46:17 GMT",
+      "sha256": "39afcef5cb71c960dd676bd3489d72bc77662d56273ab3a01a091296d70f3367",
+      "bytes": 364069,
       "figures": [
         "I-1",
         "I-2",
@@ -33,11 +33,11 @@
       ]
     },
     "II": {
-      "url": "https://sedlabanki.is/library/gagnatorg/hagtolur/hagvisar/2026/september/HV-Tolur-i-myndir-II-Framleidsla-og-eftirspurn.xlsx",
-      "etag": "\"8+PazORO79KCFnojfnf/ymWbu5k+VCyNz6bEx7DNWi8=\"",
-      "lastModified": "Fri, 02 Oct 2026 09:57:00 GMT",
-      "sha256": "f3e3dacce44eefd282167a237e77ffca659bbb993e542c8dcfa6c4c7b0cd5a2f",
-      "bytes": 139829,
+      "url": "https://sedlabanki.is/library/gagnatorg/hagtolur/hagvisar/2026/desember/HV-Tolur-i-myndir-II-Framleidsla-og-eftirspurn.xlsx",
+      "etag": "\"tk/2cH44/IRAXlsu3HvKoG708d0+5hpa8H7A3mxwlPw=\"",
+      "lastModified": "Tue, 22 Dec 2026 12:22:44 GMT",
+      "sha256": "b64ff6707e38fc84405e5b2edc7bcaa06ef4f1dd3ee61a5af07ec0de6c7094fc",
+      "bytes": 150454,
       "figures": [
         "II-1",
         "II-2",
@@ -64,11 +64,11 @@
       ]
     },
     "III": {
-      "url": "https://sedlabanki.is/library/gagnatorg/hagtolur/hagvisar/2026/september/HV-Tolur-i-myndir-III-Utanrikisvidskipti-og-ytri-skilyrdi.xlsx",
-      "etag": "\"JR8uOGnHeYZSqDiHGqAscblFQ6QLWsHvq/EncqIsJF0=\"",
-      "lastModified": "Fri, 02 Oct 2026 10:09:19 GMT",
-      "sha256": "251f2e3869c7798652a838871aa02c71b94543a40b5ac1efabf12772a22c245d",
-      "bytes": 282658,
+      "url": "https://sedlabanki.is/library/gagnatorg/hagtolur/hagvisar/2026/desember/HV-Tolur-i-myndir-III-Utanrikisvidskipti-og-ytri-skilyrdi.xlsx",
+      "etag": "\"i88lKnW+BD3a42dToAsVFKxRPhA+h58daKvL/i9Q0kE=\"",
+      "lastModified": "Tue, 22 Dec 2026 12:22:44 GMT",
+      "sha256": "8bcf252a75be043ddae36753a00b1514ac513e103e879f1d68abcbfe2f50d241",
+      "bytes": 223102,
       "figures": [
         "III-1",
         "III-2",
@@ -101,11 +101,11 @@
       ]
     },
     "IV": {
-      "url": "https://sedlabanki.is/library/gagnatorg/hagtolur/hagvisar/2026/september/HV-Tolur-i-myndir-IV-Vinnumarkadur.xlsx",
-      "etag": "\"ngs7wctmoR9ZfwkvX9Hg9NSDcOMbjHc6GBWQfoBAsTU=\"",
-      "lastModified": "Tue, 06 Oct 2026 15:46:42 GMT",
-      "sha256": "9e0b3bc1cb66a11f597f092f5fd1e0f4d48370e31b8c773a1815907e8040b135",
-      "bytes": 99585,
+      "url": "https://sedlabanki.is/library/gagnatorg/hagtolur/hagvisar/2026/desember/HV-Tolur-i-myndir-IV-Vinnumarkadur.xlsx",
+      "etag": "\"J5Trjdk9HAn8voM5Wt2Z10eQLhu1YW/rv6j6Ve3qQKs=\"",
+      "lastModified": "Tue, 22 Dec 2026 12:22:44 GMT",
+      "sha256": "2794eb8dd93d1c09fcbe83395add99d747902e1bb5616febbfa8fa55edea40ab",
+      "bytes": 102473,
       "figures": [
         "IV-1",
         "IV-2",
@@ -128,11 +128,11 @@
       ]
     },
     "V": {
-      "url": "https://sedlabanki.is/library/gagnatorg/hagtolur/hagvisar/2026/september/HV-Tolur-i-myndir-V-Opinber-fjarmal.xlsx",
-      "etag": "\"bwLqQx3YdouwdaJZFR4TyAjhOMpBviXMP8HK2/DqDNc=\"",
-      "lastModified": "Fri, 02 Oct 2026 10:24:20 GMT",
-      "sha256": "6f02ea431dd8768bb075a259151e13c808e138ca41be25cc3fc1cadbf0ea0cd7",
-      "bytes": 63868,
+      "url": "https://sedlabanki.is/library/gagnatorg/hagtolur/hagvisar/2026/desember/HV-Tolur-i-myndir-V-Opinber-fjarmal.xlsx",
+      "etag": "\"et/qv/lARRda4o1O3mZq3/ZuVMZmO3WWfhRbmkFkrKQ=\"",
+      "lastModified": "Tue, 22 Dec 2026 12:22:45 GMT",
+      "sha256": "7adfeabff94045175ae28d4ede666adff66e54c6663b75967e145b9a4164aca4",
+      "bytes": 64098,
       "figures": [
         "V-1",
         "V-2",
@@ -151,11 +151,11 @@
       ]
     },
     "VI": {
-      "url": "https://sedlabanki.is/library/gagnatorg/hagtolur/hagvisar/2026/september/HV-Tolur-i-myndir-VI-Eignamarkadir.xlsx",
-      "etag": "\"IbVDIG6ONJmugx5MK1jkS+EvCqPTP+1aBjH0WM7jAYw=\"",
-      "lastModified": "Wed, 30 Sep 2026 13:43:51 GMT",
-      "sha256": "21b543206e8e3499ae831e4c2b58e44be12f0aa3d33fed5a0631f458cee3018c",
-      "bytes": 172443,
+      "url": "https://sedlabanki.is/library/gagnatorg/hagtolur/hagvisar/2026/desember/HV-Tolur-i-myndir-VI-Eignamarkadir.xlsx",
+      "etag": "\"5yLAW3SCQS/OGTNSsyjx9t+/FsQDmfK9ZipqgOetzjc=\"",
+      "lastModified": "Tue, 22 Dec 2026 12:22:45 GMT",
+      "sha256": "e722c05b7482412fce193352b328f1f6dfbf16c40399f2bd662a6a80e7adce37",
+      "bytes": 177720,
       "figures": [
         "VI-1",
         "VI-2",
@@ -175,11 +175,11 @@
       ]
     },
     "VII": {
-      "url": "https://sedlabanki.is/library/gagnatorg/hagtolur/hagvisar/2026/september/HV-Tolur-i-myndir-VII-Heimili-og-fyrirtaeki.xlsx",
-      "etag": "\"yeA3fJcypMQMOu7FVghdGxj30VJQSpPdGbAnPHXFjOA=\"",
-      "lastModified": "Thu, 01 Oct 2026 15:58:14 GMT",
-      "sha256": "c9e0377c9732a4c40c3aeec556085d1b18f7d152504a93dd19b0273c75c58ce0",
-      "bytes": 417133,
+      "url": "https://sedlabanki.is/library/gagnatorg/hagtolur/hagvisar/2026/desember/HV-Tolur-i-myndir-VII-Heimili-og-fyrirtaeki.xlsx",
+      "etag": "\"o43ZNKFnVBQukDEDmTD15qbtKE/pNlI6j4qF5jHjWOk=\"",
+      "lastModified": "Tue, 22 Dec 2026 12:22:45 GMT",
+      "sha256": "a38dd934a16754142e9031039930f5e6a6ed284fe936523a8f8a85e631e358e9",
+      "bytes": 445954,
       "figures": [
         "VII-1",
         "VII-2",
@@ -213,11 +213,11 @@
       ]
     },
     "VIII": {
-      "url": "https://sedlabanki.is/library/gagnatorg/hagtolur/hagvisar/2026/september/HV-Tolur-i-myndir-VIII-Fjarmalamarkadir.xlsx",
-      "etag": "\"b/Nla5mwT9mWtMu7nlBs0UPQ7qNmLC35r/RUG/xtEaE=\"",
-      "lastModified": "Thu, 01 Oct 2026 13:55:41 GMT",
-      "sha256": "6ff3656b99b04fd996b4cbbb9e506cd143d0eea3662c2df9aff4541bfc6d11a1",
-      "bytes": 2078170,
+      "url": "https://sedlabanki.is/library/gagnatorg/hagtolur/hagvisar/2026/desember/HV-Tolur-i-myndir-VIII-Fjarmalamarkadir.xlsx",
+      "etag": "\"LJlU5yMXLCKe9ryb8LzW/Q2uIQ3LGmPNPSewKHI+NYY=\"",
+      "lastModified": "Tue, 22 Dec 2026 12:22:49 GMT",
+      "sha256": "2c9954e723172c229ef6bc9bf0bcd6fd0dae210dcb1a63cd3d27b028723e3586",
+      "bytes": 2145279,
       "figures": [
         "VIII-1",
         "VIII-2",
@@ -258,11 +258,11 @@
       ]
     },
     "IX": {
-      "url": "https://sedlabanki.is/library/gagnatorg/hagtolur/hagvisar/2026/september/HV-Tolur-i-myndir-IX-Fjarmalakerfid.xlsx",
-      "etag": "\"+/dLiJxuE8gvg9xIvueofG/mqpO7KBLNySi3yVidl90=\"",
-      "lastModified": "Fri, 02 Oct 2026 11:33:44 GMT",
-      "sha256": "fbf74b889c6e13c82f83dc48bee7a87c6fe6aa93bb2812cdc928b7c9589d97dd",
-      "bytes": 171618,
+      "url": "https://sedlabanki.is/library/gagnatorg/hagtolur/hagvisar/2026/desember/HV-Tolur-i-myndir-IX-Fjarmalakerfid.xlsx",
+      "etag": "\"EK87Z28vsQA5NO2SFRLSTAWYTu+JqOdayviM8NP1A9Q=\"",
+      "lastModified": "Tue, 22 Dec 2026 12:22:45 GMT",
+      "sha256": "10af3b676f2fb1003934ed921512d24c05984eef89a8e75acaf88cf0d3f503d4",
+      "bytes": 180714,
       "figures": [
         "IX-1",
         "IX-2",
@@ -292,11 +292,11 @@
       ]
     },
     "X": {
-      "url": "https://sedlabanki.is/library/gagnatorg/hagtolur/hagvisar/2026/september/HV-Tolur-i-myndir-X-Altjodleg-efnahagsmal-og-erlendur-samanburdur.xlsx",
-      "etag": "\"dnKeovv70LEAjdTrtB5n8R3Jo8LGUHWT0pW72Y2coSQ=\"",
-      "lastModified": "Wed, 30 Sep 2026 12:57:24 GMT",
-      "sha256": "76729ea2fbfbd0b1008dd4ebb41e67f11dc9a3c2c6507593d295bbd98d9ca124",
-      "bytes": 2051471,
+      "url": "https://sedlabanki.is/library/gagnatorg/hagtolur/hagvisar/2026/desember/HV-Tolur-i-myndir-X-Althjodleg-efnahagsmal-og-erlendur-samanburdur.xlsx",
+      "etag": "\"SR0nFv8wKMKroKFDi5Ze6M5w7nY4AxoSshKPPnlK6mU=\"",
+      "lastModified": "Tue, 22 Dec 2026 12:22:49 GMT",
+      "sha256": "491d2716ff3028c2aba0a1438b965ee8ce70ee7638031a12b2128f3e794aea65",
+      "bytes": 2077573,
       "figures": [
         "X-1",
         "X-2",
